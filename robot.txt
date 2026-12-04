@@ -1,0 +1,6 @@
+user-agent:*
+Allow: /
+
+
+user-agent: GPTBot
+Allow: *

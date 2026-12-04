@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guess the Number</title>
+    <style>
+        :root {
+            --bg1: #0f0c29;
+            --bg2: #302b63;
+            --bg3: #24243e;
+            --card: rgba(255, 255, 255, .07);
+            --border: rgba(255, 255, 255, .15);
+            --text: #f1f1f8;
+            --muted: #a9a9c8;
+            --accent: #8b7cff;
+            --accent2: #5ee7df;
+            --good: #4ade80;
+            --warn: #fbbf24;
+            --bad: #f87171;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px 28px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+            text-align: center;
+            animation: rise .5s ease-out;
+        }
+        @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .range { color: var(--muted); margin: 0 0 22px; }
+        .range b { color: var(--text); }
+
+        .attempts { margin-bottom: 20px; text-align: left; }
+        .attempts-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: .85rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        progress {
+            width: 100%;
+            height: 10px;
+            border: none;
+            border-radius: 99px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, .12);
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        progress::-webkit-progress-bar { background: rgba(255, 255, 255, .12); }
+        progress::-webkit-progress-value {
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            border-radius: 99px;
+            transition: width .4s;
+        }
+        progress::-moz-progress-bar {
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            border-radius: 99px;
+        }
+
+        .msg {
+            margin: 0 0 20px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            border: 1px solid;
+            animation: pop .35s ease-out;
+        }
+        @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+        .success { background: rgba(74, 222, 128, .12); color: var(--good); border-color: rgba(74, 222, 128, .4); }
+        .warning { background: rgba(251, 191, 36, .12); color: var(--warn); border-color: rgba(251, 191, 36, .4); }
+        .error   { background: rgba(248, 113, 113, .12); color: var(--bad);  border-color: rgba(248, 113, 113, .4); }
+
+        .guess-row { display: flex; gap: 10px; }
+        input[type=number] {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text);
+            background: rgba(255, 255, 255, .08);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            -moz-appearance: textfield;
+        }
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number]::placeholder { color: var(--muted); font-weight: 400; font-size: 1rem; }
+        input[type=number]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(139, 124, 255, .25); }
+
+        button, .btn {
+            display: inline-block;
+            padding: 14px 22px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), #6a5af9);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform .15s, box-shadow .15s;
+            box-shadow: 0 6px 18px rgba(106, 90, 249, .45);
+        }
+        button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(106, 90, 249, .55); }
+        button:active, .btn:active { transform: translateY(0); }
+        .btn-block { display: block; margin-top: 4px; }
+        .btn-ghost {
+            margin-top: 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            box-shadow: none;
+            padding: 10px 18px;
+            font-weight: 600;
+        }
+        .btn-ghost:hover { color: var(--text); box-shadow: none; }
+
+        .history-title {
+            margin: 24px 0 8px;
+            text-align: left;
+            font-size: .8rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        ul { list-style: none; padding: 0; margin: 0; text-align: left; }
+        li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            animation: pop .3s ease-out;
+        }
+        .num {
+            flex-shrink: 0;
+            min-width: 46px;
+            padding: 6px 10px;
+            text-align: center;
+            font-weight: 800;
+            border-radius: 10px;
+            background: rgba(139, 124, 255, .25);
+            color: #fff;
+        }
+        .hint { font-size: .9rem; color: var(--muted); line-height: 1.35; }
+        .hint.correct { color: var(--good); font-weight: 700; }
+        .turn { margin-left: auto; font-size: .75rem; color: var(--muted); }
+
+        /* ===== NEW: Range form ===== */
+        .range-form { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .range-form .history-title { margin-top: 0; }
+        .range-form .guess-row { margin-bottom: 10px; }
+        .range-form input[type=number] { font-size: 1rem; padding: 10px; }
+        .range-form button { width: 100%; margin-top: 0; }
+
+        .confetti span {
+            position: fixed;
+            top: -40px;
+            font-size: 1.8rem;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .8; } }
+
+        #jumpscare {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: flash .15s steps(2) 10;
+        }
+        #jumpscare.hide { display: none; }
+        .face {
+            font-size: 40vmin;
+            animation: zoom .4s ease-out forwards, shake .08s infinite;
+        }
+        .scare-text { color: #f00; font-size: 8vmin; font-weight: bold; margin-top: 10px; }
+        @keyframes zoom  { from { transform: scale(.1); } to { transform: scale(1.4); } }
+        @keyframes shake { 0% { margin-left: -12px; } 50% { margin-left: 12px; } 100% { margin-left: -12px; } }
+        @keyframes flash { 0% { background: #000; } 50% { background: #b00; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            #jumpscare { animation: none; }
+            .face { animation: none; }
+            .confetti { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>🎯 Guess the Number</h1>
+        <p class="range">
+            I'm thinking of a number between <b>{{ min_num }}</b> and <b>{{ max_num }}</b>
+        </p>
+
+        <div class="attempts">
+            <div class="attempts-top">
+                <span>Attempts used: {{ attempts }}</span>
+                <span>{{ remaining }} left</span>
+            </div>
+            <progress value="{{ attempts }}" max="{{ max_attempts }}"></progress>
+        </div>
+
+        {% if message %}
+            <div class="msg {{ status }}">{{ message }}</div>
+        {% endif %}
+
+        {% if not finished %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="guess-row">
+                    <input type="number" name="guess" min="{{ min_num }}" max="{{ max_num }}"
+                           placeholder="Your guess" required autofocus>
+                    <button type="submit">Guess</button>
+                </div>
+            </form>
+        {% else %}
+            <a class="btn btn-block" href="{% url 'new_game' %}">🔄 Play Again</a>
+        {% endif %}
+
+        {% if history %}
+            <div class="history-title">Your guesses</div>
+            <ul>
+                {% for item in history %}
+                    <li>
+                        <span class="num">{{ item.guess }}</span>
+                        <span class="hint {% if item.hint == 'Correct' %}correct{% endif %}">
+                            {% if item.hint == 'Correct' %}✅ Correct!{% else %}💡 {{ item.hint }}{% endif %}
+                        </span>
+                        <span class="turn">#{{ forloop.counter }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if not finished and history %}
+            <a class="btn btn-ghost" href="{% url 'new_game' %}">Restart</a>
+        {% endif %}
+
+        <!-- ===== NEW: CHOOSE YOUR OWN RANGE ===== -->
+        <form method="post" action="{% url 'new_game' %}" class="range-form">
+            {% csrf_token %}
+            <div class="history-title">Choose your own range</div>
+            <div class="guess-row">
+                <input type="number" name="min_num" value="{{ min_num }}" min="1" placeholder="From" required>
+                <input type="number" name="max_num" value="{{ max_num }}" placeholder="To" required>
+            </div>
+            <button type="submit" class="btn-ghost">Start new game with this range</button>
+        </form>
+    </main>
+
+    {% if status == 'success' and finished %}
+    <div class="confetti" id="confetti"></div>
+    <script>
+        (function () {
+            const box = document.getElementById('confetti');
+            const items = ['🎉', '✨', '🎊', '⭐'];
+            for (let i = 0; i < 30; i++) {
+                const s = document.createElement('span');
+                s.textContent = items[i % items.length];
+                s.style.left = Math.random() * 100 + 'vw';
+                s.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+                s.style.animationDelay = (Math.random() * 1.2) + 's';
+                box.appendChild(s);
+            }
+            setTimeout(function () { box.remove(); }, 6000);
+        })();
+    </script>
+    {% endif %}
+
+    {% if jumpscare %}
+    <div id="jumpscare" onclick="this.classList.add('hide')">
+        <div class="face">💀</div>
+        <div class="scare-text">YOU LOST!</div>
+    </div>
+
+    <script>
+    (function () {
+        const overlay = document.getElementById('jumpscare');
+
+        function scream() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = ctx.currentTime;
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.5, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+                gain.connect(ctx.destination);
+
+                [90, 137, 523, 1244].forEach(function (freq) {
+                    const osc = ctx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.linearRampToValueAtTime(freq * 1.5, now + 1.5);
+                    osc.connect(gain);
+                    osc.start(now);
+                    osc.stop(now + 1.5);
+                });
+            } catch (e) {}
+        }
+
+        scream();
+        if (navigator.vibrate) navigator.vibrate([200, 100, 300]);
+        setTimeout(function () { overlay.classList.add('hide'); }, 2500);
+    })();
+    </script>
+    {% endif %}
+</body>
+</html>
