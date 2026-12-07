@@ -25,8 +25,15 @@ SECRET_KEY = 'django-insecure-wre#*(ht4c5zbq1+j)53fbl#u6_$7&_sc11*09v%bd&j)jfjk!
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'my-project-three-rose-44.vercel.app',
+    'localhost',
+    '127.0.0.1',
+]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://my-project-three-rose-44.vercel.app',
+]
 
 # Application definition
 
